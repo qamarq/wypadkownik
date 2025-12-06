@@ -18,6 +18,7 @@ import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
+import { GenerateReportAnalysisButton } from "./generate-report-analysis-button";
 import { StatusButtons } from "./status-buttons";
 
 const formatDate = (dateValue: Date | string | null): string => {
@@ -92,7 +93,7 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
           <div className="mb-2 flex items-center gap-4">
             <Button variant="ghost" size="sm" asChild>
@@ -112,21 +113,22 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
             Identyfikator zgłoszenia: {report.referenceNumber ?? report.id}
           </p>
         </div>
-        <div className="flex gap-2">
-          {isAdmin && report.status === "submitted" ? (
+        {isAdmin && report.status === "submitted" ? (
+          <>
+            <GenerateReportAnalysisButton report={report} />
             <StatusButtons reportId={report.id} />
-          ) : null}
-          <ButtonGroup>
-            <Button variant="outline" size="sm">
-              <Printer className="size-4" />
-              Drukuj
-            </Button>
-            <Button variant="outline" size="sm">
-              <Download className="size-4" />
-              Pobierz
-            </Button>
-          </ButtonGroup>
-        </div>
+          </>
+        ) : null}
+        <ButtonGroup>
+          <Button variant="outline" size="sm">
+            <Printer className="size-4" />
+            Drukuj
+          </Button>
+          <Button variant="outline" size="sm">
+            <Download className="size-4" />
+            Pobierz
+          </Button>
+        </ButtonGroup>
       </div>
 
       {/* Podsumowanie statusu */}

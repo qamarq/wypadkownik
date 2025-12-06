@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import type { InferSelectModel } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -209,3 +210,5 @@ export const zusAccidentReportRelations = relations(
     }),
   }),
 );
+
+export type ZusAccidentReport = InferSelectModel<typeof zusAccidentReport>;

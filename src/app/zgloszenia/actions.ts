@@ -1,5 +1,7 @@
 "use server";
 
+import { openai } from "@ai-sdk/openai";
+import { generateObject } from "ai";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, ilike } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -7,7 +9,11 @@ import { headers } from "next/headers";
 
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
+import type { ZusAccidentReport } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { chatbotAnalysisSchema } from "@/lib/schemas";
+
+const model = openai("gpt-4.1-mini");
 
 interface FilterParameters {
   status?: string;
@@ -102,4 +108,31 @@ export async function updateDecision({
 
   revalidatePath(`/zgloszenia/${reportId}`);
   revalidatePath("/zgloszenia");
+}
+
+export async function generateReportAnalysis(report: ZusAccidentReport) {
+  const result = await generateObject({
+    model,
+    schema: chatbotAnalysisSchema,
+    prompt: `
+Przeanalizuj poniższe zgłoszenie o wypadku przy pracy i wygeneruj:
+
+1. Analizę wniosku pod względem merytorycznym i przedstawionych faktów
+2. Ocenę ryzyka przyjęcia wniosku oraz sugestie dla rozpatrującego wniosek
+
+shouldAccept - czy według twojej rekomendacji rozpatrujący wniosek powinien zatwierdzić ten wniosek
+analysis - uzasadnienie decyzji i kluczowe insighty do wniosku, najważniejsze części analizy. skrótowy tekst do wyświetlenia w UI na max 300 znaków.
+
+--- ZGŁOSZENIE (JSON) ---
+${JSON.stringify(report, null, 2)}
+--- KONIEC ---
+`,
+  });
+
+  await db
+    .update(zusAccidentReport)
+    .set({ chatbotAnalysis: JSON.stringify(result.object) })
+    .where(eq(zusAccidentReport.id, report.id));
+
+  return result.object;
 }

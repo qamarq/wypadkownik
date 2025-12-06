@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
-import type { OpinionPdfData } from "@/lib/opinion-pdf";
 
 import { GenerateReportAnalysisButton } from "./generate-report-analysis-button";
 import { OpinionActions } from "./opinion-actions";
@@ -77,39 +76,6 @@ export default async function ReportDetailPage({
 
   const report = reports[0];
 
-  const opinionData: OpinionPdfData = {
-    referenceNumber: report.referenceNumber ?? null,
-    reportId: report.id,
-    reporteeFirstName: report.reporteeFirstName,
-    reporteeLastName: report.reporteeLastName,
-    reporteeDateOfBirth: new Date(report.reporteeDateOfBirth).toISOString(),
-    reporteePlaceOfBirth: report.reporteePlaceOfBirth,
-    reporteeEmail: report.reporteeEmail ?? null,
-    employerName: report.employerName,
-    jobPosition: report.jobPosition,
-    employmentType: report.employmentType ?? null,
-    employmentStartDate:
-      report.employmentStartDate === null
-        ? null
-        : new Date(report.employmentStartDate).toISOString(),
-    incidentDate: new Date(report.incidentDate).toISOString(),
-    incidentTime: report.incidentTime ?? null,
-    incidentPlace: report.incidentPlace,
-    incidentCity: report.incidentCity,
-    incidentPostalCode: report.incidentPostalCode,
-    incidentCountry: report.incidentCountry,
-    incidentDescription: report.incidentDescription,
-    causesDescription: report.causesDescription,
-    consequencesDescription: report.consequencesDescription ?? null,
-    reviewerDecision: report.reviewerDecision ?? null,
-    reviewerNotes: report.reviewerNotes ?? null,
-    reviewerEmail: report.reviewerEmail ?? null,
-    reviewedAt:
-      report.reviewedAt === null ? null : report.reviewedAt.toISOString(),
-    createdAt: report.createdAt.toISOString(),
-    updatedAt: report.updatedAt.toISOString(),
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -139,7 +105,7 @@ export default async function ReportDetailPage({
             <StatusButtons reportId={report.id} />
           </>
         ) : (
-          <OpinionActions report={opinionData} />
+          <OpinionActions report={report} />
         )}
       </div>
 

@@ -1,16 +1,14 @@
 "use client";
 
 import { Download, Printer } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { createReviewerOpinionPdf } from "@/lib/opinion-pdf";
-import type { OpinionPdfData } from "@/lib/opinion-pdf";
+import type { ZusAccidentReport } from "@/db/schema";
+import { renderElementToPdf } from "@/lib/opinion-pdf";
 
-interface OpinionActionsProps {
-  report: OpinionPdfData;
-}
+import { OpinionPdfTemplate } from "./opinion-pdf-template";
 
 const triggerDownload = (blob: Blob, filename: string) => {
   const url = URL.createObjectURL(blob);
@@ -58,60 +56,88 @@ const openPrintDialog = (blob: Blob) => {
   setTimeout(cleanup, 5000);
 };
 
-export function OpinionActions({ report }: OpinionActionsProps) {
+export function OpinionActions({ report }: { report: ZusAccidentReport }) {
   const [isBusy, setIsBusy] = useState(false);
+  const templateRef = useRef<HTMLDivElement | null>(null);
 
   const filename = useMemo(
-    () => `opinia-${report.referenceNumber ?? report.reportId}.pdf`,
-    [report.referenceNumber, report.reportId],
+    () => `opinia-${report.referenceNumber ?? report.id}.pdf`,
+    [report.referenceNumber, report.id],
   );
 
   const handleDownload = useCallback(async () => {
     setIsBusy(true);
     try {
-      const blob = await createReviewerOpinionPdf(report);
+      if (templateRef.current === null) {
+        return;
+      }
+      const { blob } = await renderElementToPdf(templateRef.current, {
+        padding: 24,
+        scale: 2,
+      });
       triggerDownload(blob, filename);
     } catch (error) {
       console.error("Nie udało się wygenerować PDF opinii:", error);
     } finally {
       setIsBusy(false);
     }
-  }, [filename, report]);
+  }, [filename]);
 
   const handlePrint = useCallback(async () => {
     setIsBusy(true);
     try {
-      const blob = await createReviewerOpinionPdf(report);
+      if (templateRef.current === null) {
+        return;
+      }
+      const { blob } = await renderElementToPdf(templateRef.current, {
+        padding: 24,
+        scale: 2,
+      });
       openPrintDialog(blob);
     } catch (error) {
       console.error("Nie udało się otworzyć okna druku opinii:", error);
     } finally {
       setIsBusy(false);
     }
-  }, [report]);
+  }, []);
 
   return (
-    <ButtonGroup>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handlePrint}
-        disabled={isBusy}
-        aria-busy={isBusy}
+    <>
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          pointerEvents: "none",
+          opacity: 0,
+          zIndex: -1,
+        }}
+        aria-hidden
       >
-        <Printer className="size-4" />
-        Drukuj opinię
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleDownload}
-        disabled={isBusy}
-        aria-busy={isBusy}
-      >
-        <Download className="size-4" />
-        Pobierz opinię
-      </Button>
-    </ButtonGroup>
+        <OpinionPdfTemplate ref={templateRef} report={report} />
+      </div>
+
+      <ButtonGroup>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handlePrint}
+          disabled={isBusy}
+          aria-busy={isBusy}
+        >
+          <Printer className="size-4" />
+          Drukuj opinię
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleDownload}
+          disabled={isBusy}
+          aria-busy={isBusy}
+        >
+          <Download className="size-4" />
+          Pobierz opinię
+        </Button>
+      </ButtonGroup>
+    </>
   );
 }

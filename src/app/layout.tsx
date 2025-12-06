@@ -29,7 +29,7 @@ export default function RootLayout({
         >
           <header className="flex w-full items-center justify-between p-4">
             <h1 className="text-2xl font-semibold text-blue-500">
-              Welcome to the Wypadkownik
+              Wypadkownik
             </h1>
             <Button>Zaloguj się</Button>
           </header>

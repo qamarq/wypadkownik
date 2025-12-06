@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 
+import { Button } from "@/components/ui/button";
 import { QueryProvider } from "@/lib/query-client";
 
 import "./globals.css";
@@ -23,8 +24,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <QueryProvider>
-        <body className={`${space_grotesk.variable} font-sans antialiased`}>
+        <body
+          className={`${space_grotesk.variable} flex min-h-screen flex-col items-center font-sans antialiased`}
+        >
+          <header className="flex w-full items-center justify-between p-4">
+            <h1 className="text-2xl font-semibold text-blue-500">
+              Welcome to the Wypadkownik
+            </h1>
+            <Button>Zaloguj się</Button>
+          </header>
           {children}
+          <footer>
+            <p>© 2025 Wypadkownik. All rights reserved.</p>
+          </footer>
         </body>
       </QueryProvider>
     </html>

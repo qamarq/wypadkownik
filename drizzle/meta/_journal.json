@@ -15,6 +15,13 @@
       "when": 1765031436893,
       "tag": "0001_clumsy_enchantress",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1765039570026,
+      "tag": "0002_red_joseph",
+      "breakpoints": true
     }
   ]
 }

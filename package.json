@@ -20,6 +20,7 @@
   "prettier": "@solvro/config/prettier",
   "dependencies": {
     "@ai-sdk/openai": "^2.0.77",
+    "@ai-sdk/openai-compatible": "^1.0.28",
     "@ai-sdk/react": "^2.0.108",
     "@radix-ui/react-slot": "^1.2.4",
     "@tanstack/react-query": "^5.90.12",

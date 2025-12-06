@@ -51,9 +51,6 @@ export function SignIn() {
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
-              <Link href="/" className="ml-auto inline-block text-sm underline">
-                Forgot your password?
-              </Link>
             </div>
 
             <Input
@@ -67,6 +64,9 @@ export function SignIn() {
               }}
             />
           </div>
+          <Link href="/" className="ml-auto inline-block text-sm underline">
+            Forgot your password?
+          </Link>
 
           <div className="flex items-center gap-2">
             <Checkbox

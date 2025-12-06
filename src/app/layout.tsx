@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { Toaster } from "sonner";
 
 import { LogoutButton } from "@/components/logout-button";
 import { Button } from "@/components/ui/button";
@@ -56,9 +57,7 @@ export default async function RootLayout({
             )}
           </header>
           {children}
-          <footer className="mb-4">
-            <p>© 2025 Wypadkownik. Wszelkie prawa zastrzeżone.</p>
-          </footer>
+          <Toaster />
         </body>
       </QueryProvider>
     </html>

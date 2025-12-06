@@ -1,10 +1,12 @@
 import { eq } from "drizzle-orm";
 import { ArrowLeft, Download, Printer } from "lucide-react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Card,
   CardContent,
@@ -14,6 +16,9 @@ import {
 } from "@/components/ui/card";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
+import { auth } from "@/lib/auth";
+
+import { StatusButtons } from "./status-buttons";
 
 const formatDate = (dateValue: Date | string | null): string => {
   if (dateValue === null) {
@@ -45,7 +50,7 @@ const getStatusVariant = (
   return map[statusValue] ?? "default";
 };
 
-const getStatusLabel = (statusValue: string): string => {
+export const getStatusLabel = (statusValue: string): string => {
   const labels: Record<string, string> = {
     draft: "Wersja robocza",
     submitted: "Do przejrzenia",
@@ -74,6 +79,16 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
 
   const report = reports[0];
 
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (session == null) {
+    return null;
+  }
+
+  const isAdmin = session.user.role === "admin";
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -98,14 +113,19 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Printer className="mr-2 h-4 w-4" />
-            Drukuj
-          </Button>
-          <Button variant="outline" size="sm">
-            <Download className="mr-2 h-4 w-4" />
-            Pobierz
-          </Button>
+          {isAdmin && report.status === "submitted" ? (
+            <StatusButtons reportId={report.id} />
+          ) : null}
+          <ButtonGroup>
+            <Button variant="outline" size="sm">
+              <Printer className="size-4" />
+              Drukuj
+            </Button>
+            <Button variant="outline" size="sm">
+              <Download className="size-4" />
+              Pobierz
+            </Button>
+          </ButtonGroup>
         </div>
       </div>
 

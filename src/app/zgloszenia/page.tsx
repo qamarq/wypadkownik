@@ -5,6 +5,8 @@ import Link from "next/link";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
 
+import { getStatusLabel } from "./[id]/page";
+
 const getStatusColor = (status: string) => {
   const colors: Record<string, { bg: string; text: string }> = {
     draft: { bg: "bg-yellow-50", text: "text-yellow-700" },
@@ -14,17 +16,6 @@ const getStatusColor = (status: string) => {
     rejected: { bg: "bg-red-50", text: "text-red-700" },
   };
   return colors[status] ?? { bg: "bg-gray-50", text: "text-gray-700" };
-};
-
-const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    draft: "Wersja robocza",
-    submitted: "Wysłane",
-    reviewed: "Przejrzane",
-    approved: "Zatwierdzone",
-    rejected: "Odrzucone",
-  };
-  return labels[status] ?? status;
 };
 
 const formatDate = (date: string | Date | null) => {

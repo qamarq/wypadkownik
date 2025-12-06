@@ -11,10 +11,10 @@ export function LogoutButton() {
 
   return (
     <Button
-      onClick={() => {
-        void signOut();
+      onClick={async () => {
+        await signOut();
         router.push("/");
-        router.refresh();
+        window.location.reload();
       }}
     >
       Wyloguj się

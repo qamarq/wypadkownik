@@ -4,12 +4,10 @@ import Link from "next/link";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
 
-interface SidebarProps {
-  params: { id: string };
-}
-
-export default async function ReportSidebarPage({ params }: SidebarProps) {
-  const { id: currentId } = params;
+export default async function ReportSidebarPage({
+  params,
+}: PageProps<"/zgloszenia/[id]">) {
+  const { id: currentId } = await params;
 
   const reports = await db
     .select({

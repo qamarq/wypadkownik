@@ -1,4 +1,4 @@
-# Wypadkownik
+# Architektura Wypadkownika
 
 Podział warstwowy aplikacji webowej
 

@@ -1,46 +1,40 @@
-import Image from "next/image";
-import Link from "next/link";
+"use client";
 
-import { Button } from "@/components/ui/button";
+import { useChat } from '@ai-sdk/react';
+import { useState } from 'react';
 
 export default function Home() {
+  const [input, setInput] = useState('');
+  const { messages, sendMessage } = useChat();
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-10 overflow-hidden bg-gradient-to-br from-slate-950 to-blue-900">
-      <Image
-        className="px-4"
-        src="/logo.svg"
-        alt="Solvro Logo"
-        style={{ objectFit: "cover" }}
-        width={400}
-        height={400}
-        priority
-      />
-      <h1 className="px-4 text-center font-sans text-xl text-white md:text-4xl">
-        Twoja aplikacja NEXT.JS się odpala
-      </h1>
-      <div className="flex flex-row items-center justify-center gap-4 pt-10">
-        <Button asChild>
-          <Link href="https://docs.solvro.pl/">Docs Solvro</Link>
-        </Button>
-        <Button asChild>
-          <Link href="https://github.com/orgs/Solvro/teams/kn-solvro">
-            <Image
-              src="/github-mark.svg"
-              alt="Github"
-              style={{ objectFit: "cover" }}
-              width={20}
-              height={20}
-            />
-            Github
-          </Link>
-        </Button>
-      </div>
-      <footer className="absolute right-0 bottom-0 left-0 p-4 text-center text-white">
-        <p className="text-sm">
-          Made with ❤️ by{" "}
-          <Link href="https://solvro.pwr.edu.pl/pl/"> Solvro </Link>
-        </p>
-      </footer>
+    <div className="flex flex-col w-full max-w-md py-24 mx-auto stretch">
+      {messages.map(message => (
+        <div key={message.id} className="whitespace-pre-wrap">
+          {message.role === 'user' ? 'User: ' : 'AI: '}
+          {message.parts.map((part, index) => {
+            switch (part.type) {
+              case 'text': {
+                return <div key={`${message.id}-${index}`}>{part.text}</div>;
+              }
+            }
+          })}
+        </div>
+      ))}
+
+      <form
+        onSubmit={e => {
+          e.preventDefault();
+          sendMessage({ text: input });
+          setInput('');
+        }}
+      >
+        <input
+          className="fixed dark:bg-zinc-900 bottom-0 w-full max-w-md p-2 mb-8 border border-zinc-300 dark:border-zinc-800 rounded shadow-xl"
+          value={input}
+          placeholder="Say something..."
+          onChange={e => { setInput(e.currentTarget.value); }}
+        />
+      </form>
     </div>
   );
 }

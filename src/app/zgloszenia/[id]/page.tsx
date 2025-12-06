@@ -17,14 +17,14 @@ import { zusAccidentReport } from "@/db/schema";
 
 const formatDate = (dateValue: Date | string | null): string => {
   if (dateValue === null) {
-    return "N/A";
+    return "Brak danych";
   }
   return new Date(dateValue).toLocaleDateString("pl-PL");
 };
 
 const formatDateWithTime = (dateValue: Date | string | null): string => {
   if (dateValue === null) {
-    return "N/A";
+    return "Brak danych";
   }
   return new Date(dateValue).toLocaleString("pl-PL");
 };
@@ -43,6 +43,17 @@ const getStatusVariant = (
     rejected: "destructive",
   };
   return map[statusValue] ?? "default";
+};
+
+const getStatusLabel = (statusValue: string): string => {
+  const labels: Record<string, string> = {
+    draft: "Wersja robocza",
+    submitted: "Wysłane",
+    reviewed: "Przejrzane",
+    approved: "Zatwierdzone",
+    rejected: "Odrzucone",
+  };
+  return labels[statusValue] ?? statusValue;
 };
 
 interface DetailPageProps {
@@ -98,17 +109,17 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
         </div>
       </div>
 
-      {/* Status Overview */}
+      {/* Podsumowanie statusu */}
       <Card>
         <CardHeader>
-          <CardTitle>Status Overview</CardTitle>
+          <CardTitle>Podsumowanie statusu</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <div>
               <p className="text-muted-foreground text-sm">Status</p>
               <Badge variant={getStatusVariant(report.status)} className="mt-1">
-                {report.status}
+                {getStatusLabel(report.status)}
               </Badge>
             </div>
             <div>
@@ -126,7 +137,7 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Incident Date</p>
+              <p className="text-muted-foreground text-sm">Data wypadku</p>
               <p className="text-sm font-medium">
                 {formatDate(report.incidentDate)}
               </p>
@@ -136,30 +147,30 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Reportee Information */}
+        {/* Dane poszkodowanego */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Reportee Information</CardTitle>
+            <CardTitle className="text-lg">Dane poszkodowanego</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <p className="text-muted-foreground">Full Name</p>
+              <p className="text-muted-foreground">Imię i nazwisko</p>
               <p className="font-medium">
                 {report.reporteeFirstName} {report.reporteeLastName}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Date of Birth</p>
+              <p className="text-muted-foreground">Data urodzenia</p>
               <p className="font-medium">
                 {formatDate(report.reporteeDateOfBirth)}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Place of Birth</p>
+              <p className="text-muted-foreground">Miejsce urodzenia</p>
               <p className="font-medium">{report.reporteePlaceOfBirth}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">ID Document</p>
+              <p className="text-muted-foreground">Dokument tożsamości</p>
               <p className="font-medium">
                 {report.reporteeIdDocumentType}:{" "}
                 {report.reporteeIdDocumentNumber}
@@ -167,72 +178,78 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
             </div>
             <div>
               <p className="text-muted-foreground">Email</p>
-              <p className="font-medium">{report.reporteeEmail ?? "N/A"}</p>
+              <p className="font-medium">
+                {report.reporteeEmail ?? "Brak danych"}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Phone</p>
+              <p className="text-muted-foreground">Telefon</p>
               <p className="font-medium">
-                {report.reporteePhoneNumber ?? "N/A"}
+                {report.reporteePhoneNumber ?? "Brak danych"}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Reportee Address */}
+        {/* Adres zamieszkania */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Residential Address</CardTitle>
+            <CardTitle className="text-lg">Adres zamieszkania</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <p className="text-muted-foreground">Street</p>
+              <p className="text-muted-foreground">Ulica</p>
               <p className="font-medium">{report.reporteeStreet}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Apartment/Building</p>
+              <p className="text-muted-foreground">Nr domu / lokalu</p>
               <p className="font-medium">
-                {report.reporteeApartmentNumber ?? "N/A"}
+                {report.reporteeApartmentNumber ?? "Brak danych"}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">City</p>
+              <p className="text-muted-foreground">Miasto</p>
               <p className="font-medium">{report.reporteeCity}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Postal Code</p>
+              <p className="text-muted-foreground">Kod pocztowy</p>
               <p className="font-medium">{report.reporteePostalCode}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Country</p>
+              <p className="text-muted-foreground">Kraj</p>
               <p className="font-medium">{report.reporteeCountry}</p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Employment Information */}
+        {/* Dane zatrudnienia */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Employment Information</CardTitle>
+            <CardTitle className="text-lg">Dane zatrudnienia</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <p className="text-muted-foreground">Employer Name</p>
+              <p className="text-muted-foreground">Nazwa pracodawcy</p>
               <p className="font-medium">{report.employerName}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Employer NIP</p>
-              <p className="font-medium">{report.employerNIP ?? "N/A"}</p>
+              <p className="text-muted-foreground">NIP pracodawcy</p>
+              <p className="font-medium">
+                {report.employerNIP ?? "Brak danych"}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Job Position</p>
+              <p className="text-muted-foreground">Stanowisko</p>
               <p className="font-medium">{report.jobPosition}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Employment Type</p>
-              <p className="font-medium">{report.employmentType ?? "N/A"}</p>
+              <p className="text-muted-foreground">Forma zatrudnienia</p>
+              <p className="font-medium">
+                {report.employmentType ?? "Brak danych"}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Employment Start Date</p>
+              <p className="text-muted-foreground">Data rozpoczęcia</p>
               <p className="font-medium">
                 {formatDate(report.employmentStartDate)}
               </p>
@@ -240,53 +257,55 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
           </CardContent>
         </Card>
 
-        {/* Workplace Address */}
+        {/* Adres miejsca pracy */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Workplace Address</CardTitle>
+            <CardTitle className="text-lg">Adres miejsca pracy</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <p className="text-muted-foreground">Place of Employment</p>
+              <p className="text-muted-foreground">Miejsce wykonywania pracy</p>
               <p className="font-medium">{report.placeOfEmployment}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Street</p>
+              <p className="text-muted-foreground">Ulica</p>
               <p className="font-medium">{report.employmentAddress}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">City</p>
+              <p className="text-muted-foreground">Miasto</p>
               <p className="font-medium">{report.employmentCity}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Postal Code</p>
+              <p className="text-muted-foreground">Kod pocztowy</p>
               <p className="font-medium">{report.employmentPostalCode}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Country</p>
+              <p className="text-muted-foreground">Kraj</p>
               <p className="font-medium">{report.employmentCountry}</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Incident Details */}
+      {/* Szczegóły zdarzenia */}
       <Card>
         <CardHeader>
-          <CardTitle>Incident Details</CardTitle>
+          <CardTitle>Szczegóły zdarzenia</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <p className="text-muted-foreground text-sm">Incident Date</p>
+              <p className="text-muted-foreground text-sm">Data wypadku</p>
               <p className="font-medium">{formatDate(report.incidentDate)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Incident Time</p>
-              <p className="font-medium">{report.incidentTime ?? "N/A"}</p>
+              <p className="text-muted-foreground text-sm">Godzina wypadku</p>
+              <p className="font-medium">
+                {report.incidentTime ?? "Brak danych"}
+              </p>
             </div>
             <div className="md:col-span-2">
-              <p className="text-muted-foreground text-sm">Incident Place</p>
+              <p className="text-muted-foreground text-sm">Miejsce wypadku</p>
               <p className="font-medium">
                 {report.incidentPlace}, {report.incidentCity},{" "}
                 {report.incidentPostalCode}, {report.incidentCountry}
@@ -295,27 +314,21 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
           </div>
 
           <div>
-            <p className="text-muted-foreground mb-2 text-sm">
-              Situation Description
-            </p>
+            <p className="text-muted-foreground mb-2 text-sm">Opis sytuacji</p>
             <p className="bg-muted rounded p-3 text-sm">
               {report.situationDescription}
             </p>
           </div>
 
           <div>
-            <p className="text-muted-foreground mb-2 text-sm">
-              Incident Description
-            </p>
+            <p className="text-muted-foreground mb-2 text-sm">Opis zdarzenia</p>
             <p className="bg-muted rounded p-3 text-sm">
               {report.incidentDescription}
             </p>
           </div>
 
           <div>
-            <p className="text-muted-foreground mb-2 text-sm">
-              Causes Description
-            </p>
+            <p className="text-muted-foreground mb-2 text-sm">Opis przyczyn</p>
             <p className="bg-muted rounded p-3 text-sm">
               {report.causesDescription}
             </p>
@@ -323,7 +336,7 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
 
           {report.consequencesDescription !== null && (
             <div>
-              <p className="text-muted-foreground mb-2 text-sm">Consequences</p>
+              <p className="text-muted-foreground mb-2 text-sm">Konsekwencje</p>
               <p className="bg-muted rounded p-3 text-sm">
                 {report.consequencesDescription}
               </p>
@@ -332,60 +345,64 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
         </CardContent>
       </Card>
 
-      {/* Medical Information */}
+      {/* Informacje medyczne */}
       <Card>
         <CardHeader>
-          <CardTitle>Medical Information</CardTitle>
+          <CardTitle>Informacje medyczne</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div>
-            <p className="text-muted-foreground">Injuries Description</p>
-            <p className="font-medium">{report.injuriesDescription ?? "N/A"}</p>
+            <p className="text-muted-foreground">Opis obrażeń</p>
+            <p className="font-medium">
+              {report.injuriesDescription ?? "Brak danych"}
+            </p>
           </div>
           <div>
-            <p className="text-muted-foreground">Treatment Facility</p>
-            <p className="font-medium">{report.treatmentFacility ?? "N/A"}</p>
+            <p className="text-muted-foreground">Placówka medyczna</p>
+            <p className="font-medium">
+              {report.treatmentFacility ?? "Brak danych"}
+            </p>
           </div>
           <div>
-            <p className="text-muted-foreground">Treatment Start Date</p>
+            <p className="text-muted-foreground">Data rozpoczęcia leczenia</p>
             <p className="font-medium">
               {formatDate(report.treatmentStartDate)}
             </p>
           </div>
           <div>
-            <p className="text-muted-foreground">Doctor Name</p>
-            <p className="font-medium">{report.doctorName ?? "N/A"}</p>
+            <p className="text-muted-foreground">Lekarz prowadzący</p>
+            <p className="font-medium">{report.doctorName ?? "Brak danych"}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Medical Certificate Number</p>
+            <p className="text-muted-foreground">
+              Numer zwolnienia lekarskiego
+            </p>
             <p className="font-medium">
-              {report.medicalCertificateNumber ?? "N/A"}
+              {report.medicalCertificateNumber ?? "Brak danych"}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      {/* AI Analysis */}
+      {/* Analiza AI */}
       {report.chatbotAnalysis !== null && (
         <Card>
           <CardHeader>
-            <CardTitle>AI Analysis</CardTitle>
+            <CardTitle>Analiza AI</CardTitle>
             <CardDescription>
-              Chatbot generated analysis and suggestions
+              Analiza i sugestie wygenerowane przez chatbota
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="text-muted-foreground mb-2 text-sm">Analysis</p>
+              <p className="text-muted-foreground mb-2 text-sm">Analiza</p>
               <p className="bg-muted rounded p-3 text-sm">
                 {report.chatbotAnalysis}
               </p>
             </div>
             {report.chatbotSuggestions !== null && (
               <div>
-                <p className="text-muted-foreground mb-2 text-sm">
-                  Suggestions
-                </p>
+                <p className="text-muted-foreground mb-2 text-sm">Sugestie</p>
                 <p className="bg-muted rounded p-3 text-sm">
                   {report.chatbotSuggestions}
                 </p>
@@ -395,31 +412,31 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
         </Card>
       )}
 
-      {/* Reviewer Decision */}
+      {/* Decyzja weryfikatora */}
       {report.reviewerDecision !== null && (
         <Card>
           <CardHeader>
-            <CardTitle>Reviewer Decision</CardTitle>
+            <CardTitle>Decyzja weryfikatora</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <p className="text-muted-foreground">Decision</p>
+              <p className="text-muted-foreground">Decyzja</p>
               <Badge
                 variant={getStatusVariant(report.reviewerDecision)}
                 className="mt-1"
               >
-                {report.reviewerDecision}
+                {getStatusLabel(report.reviewerDecision)}
               </Badge>
             </div>
             {report.reviewerEmail !== null && (
               <div>
-                <p className="text-muted-foreground">Reviewed By</p>
+                <p className="text-muted-foreground">Zweryfikował(a)</p>
                 <p className="font-medium">{report.reviewerEmail}</p>
               </div>
             )}
             {report.reviewedAt !== null && (
               <div>
-                <p className="text-muted-foreground">Reviewed At</p>
+                <p className="text-muted-foreground">Zweryfikowano</p>
                 <p className="font-medium">
                   {formatDateWithTime(report.reviewedAt)}
                 </p>
@@ -427,7 +444,9 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
             )}
             {report.reviewerNotes !== null && (
               <div>
-                <p className="text-muted-foreground mb-2">Reviewer Notes</p>
+                <p className="text-muted-foreground mb-2">
+                  Notatki weryfikatora
+                </p>
                 <p className="bg-muted rounded p-3 text-sm">
                   {report.reviewerNotes}
                 </p>
@@ -437,11 +456,11 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
         </Card>
       )}
 
-      {/* General Notes */}
+      {/* Notatki */}
       {report.notes !== null && (
         <Card>
           <CardHeader>
-            <CardTitle>Notes</CardTitle>
+            <CardTitle>Notatki</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="bg-muted rounded p-3 text-sm">{report.notes}</p>

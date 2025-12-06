@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { QueryProvider } from "@/lib/query-client";
@@ -28,10 +29,14 @@ export default function RootLayout({
           className={`${space_grotesk.variable} flex min-h-screen flex-col items-center font-sans antialiased`}
         >
           <header className="flex w-full items-center justify-between p-4">
-            <h1 className="text-2xl font-semibold text-blue-500">
-              Wypadkownik
-            </h1>
-            <Button>Zaloguj się</Button>
+            <Link href="/">
+              <h1 className="text-2xl font-semibold text-blue-500">
+                Wypadkownik
+              </h1>
+            </Link>
+            <Button asChild>
+              <Link href="/auth/login">Zaloguj się</Link>
+            </Button>
           </header>
           {children}
           <footer>

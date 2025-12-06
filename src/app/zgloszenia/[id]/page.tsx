@@ -48,7 +48,7 @@ const getStatusVariant = (
 const getStatusLabel = (statusValue: string): string => {
   const labels: Record<string, string> = {
     draft: "Wersja robocza",
-    submitted: "Wysłane",
+    submitted: "Do przejrzenia",
     reviewed: "Przejrzane",
     approved: "Zatwierdzone",
     rejected: "Odrzucone",
@@ -80,15 +80,15 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
       <div className="flex items-center justify-between">
         <div>
           <div className="mb-2 flex items-center gap-4">
-            <Link
-              href="/zgloszenia"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" asChild>
+              <Link
+                href="/zgloszenia"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Powrót do zgłoszeń
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <h1 className="text-3xl font-bold">
             {report.reporteeFirstName} {report.reporteeLastName}

@@ -33,7 +33,7 @@ export function SignIn() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4">
+        <form className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -87,7 +87,7 @@ export function SignIn() {
                 {
                   email,
                   password,
-                  callbackURL: "/zglos",
+                  callbackURL: "/zgloszenia",
                 },
                 {
                   onRequest: () => {
@@ -194,7 +194,7 @@ export function SignIn() {
               Sign in with Github
             </Button>
           </div>
-        </div>
+        </form>
       </CardContent>
     </Card>
   );

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
+import { headers } from "next/headers";
 import Link from "next/link";
 
+import { LogoutButton } from "@/components/logout-button";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 import { QueryProvider } from "@/lib/query-client";
 
 import "./globals.css";
@@ -17,11 +20,15 @@ export const metadata: Metadata = {
   description: "Aplikacja do zarządzania zgłoszeniami wypadków",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
   return (
     <html lang="pl">
       <QueryProvider>
@@ -34,12 +41,22 @@ export default function RootLayout({
                 Wypadkownik
               </h1>
             </Link>
-            <Button asChild>
-              <Link href="/auth/login">Zaloguj się</Link>
-            </Button>
+            {session == null ? (
+              <Button asChild>
+                <Link href="/auth/login">Zaloguj się</Link>
+              </Button>
+            ) : (
+              <div className="flex items-center gap-4">
+                <div>
+                  <span className="text-muted-foreground">Cześć, </span>{" "}
+                  <span className="uppercase">{session.user.name}</span>
+                </div>
+                <LogoutButton />
+              </div>
+            )}
           </header>
           {children}
-          <footer>
+          <footer className="mb-4">
             <p>© 2025 Wypadkownik. Wszelkie prawa zastrzeżone.</p>
           </footer>
         </body>

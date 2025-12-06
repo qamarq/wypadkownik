@@ -4,6 +4,8 @@ Podział warstwowy aplikacji webowej
 
 ## 1. Frontend - zgłaszający
 
+Aplikacja webowa wystawiona publicznie napisana w Next.js, służąca do wypełnienia wniosków przez ofiary wypadków.
+
 ### Chatbot
 
 Asystent przyjmowania zgłoszenia o wypadku powinien być przedstawiony w sposób prosty,
@@ -37,6 +39,8 @@ zgłoszeń i kart wypadków.
 - Możliwość wgrania zdarzeń testowych przez rozpatrujących poprzez formularz (bez potrzeby instalacji oprogramowania) - minimum 5 przypadków
 
 ## 3. Backend
+
+Łącze pomiędzy frontendem dla zgłaszającego a frontendem dla rozpatrującego.
 
 ### Baza danych
 

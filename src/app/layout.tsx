@@ -34,7 +34,7 @@ export default async function RootLayout({
     <html lang="pl">
       <QueryProvider>
         <body
-          className={`${space_grotesk.variable} flex min-h-screen flex-col items-center font-sans antialiased`}
+          className={`${space_grotesk.variable} flex min-h-screen flex-col items-center bg-slate-100 font-sans antialiased`}
         >
           <header className="flex w-full items-center justify-between p-4">
             <Link href="/">

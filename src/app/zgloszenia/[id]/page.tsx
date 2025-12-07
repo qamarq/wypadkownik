@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
+import { chatbotAnalysisSchema } from "@/lib/schemas";
 
 import { GenerateReportAnalysisButton } from "./generate-report-analysis-button";
 import { OpinionActions } from "./opinion-actions";
@@ -76,6 +77,11 @@ export default async function ReportDetailPage({
 
   const report = reports[0];
 
+  const chatbotAnalysis =
+    report.chatbotAnalysis == null
+      ? null
+      : chatbotAnalysisSchema.parse(JSON.parse(report.chatbotAnalysis));
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -100,14 +106,40 @@ export default async function ReportDetailPage({
           </p>
         </div>
         {report.status === "submitted" ? (
-          <>
-            <GenerateReportAnalysisButton report={report} />
+          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
             <StatusButtons reportId={report.id} />
-          </>
+            <GenerateReportAnalysisButton report={report} />
+          </div>
         ) : (
           <OpinionActions report={report} />
         )}
       </div>
+
+      {chatbotAnalysis === null ? null : (
+        <Card
+          className={`border-2 ${
+            chatbotAnalysis.shouldAccept
+              ? "border-emerald-200 bg-emerald-50/60"
+              : "border-rose-200 bg-rose-50/60"
+          }`}
+        >
+          <CardHeader>
+            <CardTitle>Analiza AI</CardTitle>
+            <CardDescription>
+              Wstępna ocena wniosku wygenerowana przez model AI
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p className="text-justify whitespace-pre-line">
+              {chatbotAnalysis.analysis}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Dane wygenerowane przez narzędzia sztucznej inteligencji są
+              jedynie sugestią dla rozpatrującego wniosek.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Podsumowanie statusu */}
       <Card>
@@ -383,34 +415,6 @@ export default async function ReportDetailPage({
           </div>
         </CardContent>
       </Card>
-
-      {/* Analiza AI */}
-      {report.chatbotAnalysis !== null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Analiza AI</CardTitle>
-            <CardDescription>
-              Analiza i sugestie wygenerowane przez chatbota
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <p className="text-muted-foreground mb-2 text-sm">Analiza</p>
-              <p className="bg-muted rounded p-3 text-sm">
-                {report.chatbotAnalysis}
-              </p>
-            </div>
-            {report.chatbotSuggestions !== null && (
-              <div>
-                <p className="text-muted-foreground mb-2 text-sm">Sugestie</p>
-                <p className="bg-muted rounded p-3 text-sm">
-                  {report.chatbotSuggestions}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {/* Decyzja weryfikatora */}
       {report.reviewerDecision !== null && (

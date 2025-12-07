@@ -8,9 +8,11 @@ import { auth } from "@/lib/auth";
 export default async function AdminLayout({
   children,
   sidebar,
+  headerAction,
 }: {
   children: ReactNode;
   sidebar: ReactNode;
+  headerAction: ReactNode;
 }) {
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -49,9 +51,7 @@ export default async function AdminLayout({
         <div className="bg-card sticky top-0 z-10 border-b">
           <div className="flex items-center justify-between p-6">
             <h2 className="text-xl font-semibold">Panel zgłoszeń</h2>
-            <div className="text-muted-foreground text-sm">
-              Zalogowano jako: {session.user.name}
-            </div>
+            <div className="flex items-center gap-3">{headerAction}</div>
           </div>
         </div>
         <div className="p-6">{children}</div>

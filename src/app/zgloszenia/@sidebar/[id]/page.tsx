@@ -35,7 +35,7 @@ export default async function ReportSidebarPage({
               Brak innych zgłoszeń
             </p>
           ) : (
-            reports.map((report) => (
+            reports.toReversed().map((report) => (
               <Link
                 key={report.id}
                 href={`/zgloszenia/${report.id}`}

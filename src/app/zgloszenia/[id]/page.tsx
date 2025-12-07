@@ -1,12 +1,10 @@
 import { eq } from "drizzle-orm";
-import { ArrowLeft, Download, Printer } from "lucide-react";
-import { headers } from "next/headers";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Card,
   CardContent,
@@ -16,9 +14,9 @@ import {
 } from "@/components/ui/card";
 import { db } from "@/db";
 import { zusAccidentReport } from "@/db/schema";
-import { auth } from "@/lib/auth";
 
 import { GenerateReportAnalysisButton } from "./generate-report-analysis-button";
+import { OpinionActions } from "./opinion-actions";
 import { StatusButtons } from "./status-buttons";
 
 const formatDate = (dateValue: Date | string | null): string => {
@@ -62,11 +60,9 @@ export const getStatusLabel = (statusValue: string): string => {
   return labels[statusValue] ?? statusValue;
 };
 
-interface DetailPageProps {
-  params: Promise<{ id: string }>;
-}
-
-export default async function ReportDetailPage({ params }: DetailPageProps) {
+export default async function ReportDetailPage({
+  params,
+}: PageProps<"/zgloszenia/[id]">) {
   const { id } = await params;
   const reports = await db
     .select()
@@ -79,16 +75,6 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
   }
 
   const report = reports[0];
-
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (session == null) {
-    return null;
-  }
-
-  const isAdmin = session.user.role === "admin";
 
   return (
     <div className="space-y-6">
@@ -113,22 +99,14 @@ export default async function ReportDetailPage({ params }: DetailPageProps) {
             Identyfikator zgłoszenia: {report.referenceNumber ?? report.id}
           </p>
         </div>
-        {isAdmin && report.status === "submitted" ? (
+        {report.status === "submitted" ? (
           <>
             <GenerateReportAnalysisButton report={report} />
             <StatusButtons reportId={report.id} />
           </>
-        ) : null}
-        <ButtonGroup>
-          <Button variant="outline" size="sm">
-            <Printer className="size-4" />
-            Drukuj
-          </Button>
-          <Button variant="outline" size="sm">
-            <Download className="size-4" />
-            Pobierz
-          </Button>
-        </ButtonGroup>
+        ) : (
+          <OpinionActions report={report} />
+        )}
       </div>
 
       {/* Podsumowanie statusu */}

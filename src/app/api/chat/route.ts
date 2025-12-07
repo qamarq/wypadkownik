@@ -35,7 +35,7 @@ Jeśli użytkownik poda inną datę (np. 13.06.2024) – przyjmij, ale zweryfiku
 - Wywołaj \`submit_zus_accident_report\` dopiero, gdy pola są uzupełnione lub oznaczone "nieznane/odmowa" i brak sprzeczności.
 - Przed wywołaniem pokaż pełne podsumowanie w punktach i poproś o potwierdzenie (np. "Potwierdzam, wyślij").
 - Nie wymyślaj danych; jeśli brakuje – dopytaj.
-- Po udanym wywołaniu narzędzia poinformuj użytkownika krótką wiadomością potwierdzającą (zawiera \`reportId\` oraz status).`;
+- Po udanym wywołaniu narzędzia poinformuj użytkownika krótką wiadomością potwierdzającą (zawiera \`reportId\` oraz status po angielsku ).`;
 
 const NULLISH_STRINGS = new Set([
   "",
@@ -327,7 +327,7 @@ export async function POST(request: Request) {
                 parsedData.chatbot_suggestions,
               ),
               notes: normalizeOptionalString(parsedData.notes),
-              status: normalizeOptionalString(parsedData.status) ?? "submitted",
+              status: "submitted",
             });
             return {
               success: true,

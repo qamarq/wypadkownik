@@ -120,7 +120,33 @@ Przeanalizuj poniższe zgłoszenie o wypadku przy pracy i wygeneruj:
 1. Analizę wniosku pod względem merytorycznym i przedstawionych faktów
 2. Ocenę ryzyka przyjęcia wniosku oraz sugestie dla rozpatrującego wniosek
 
-shouldAccept - czy według twojej rekomendacji rozpatrujący wniosek powinien zatwierdzić ten wniosek
+Wypadek przy pracy jest zdarzeniem nagłym, spowodowanym przez przyczynę zewnętrzną, która
+doprowadziła do urazu lub śmierci, które nastąpiło w okresie ubezpieczenia wypadkowego, np.
+z tytułu prowadzenia działalności pozarolniczej i podczas wykonywania zwykłych czynności z nią
+związanych.
+Abyśmy mogli uznać zdarzenie za wypadek przy pracy muszą wystąpić wszystkie powyżej
+wymienione elementy.
+Przez nagłość zdarzenia rozumiemy natychmiastowe ujawnienie się przyczyny zewnętrznej, która
+wywołała określone skutki, lub działanie tej przyczyny przez pewien okres, ale nie dłużej niż przez
+jedną dniówkę roboczą. Zdarzeniem nagłym może być, np. wybuch, upadek, zderzenie, porażenie
+jak również hałas, działanie niskich lub wysokich temperatur albo promieniowania.
+Zdarzeniem nagłym jest więc zarówno trwający kilka sekund kontakt dłoni stolarza z piłą tarczową,
+jak i kilkugodzinne oddziaływanie na palacza kotłów centralnego ogrzewania tlenku węgla
+(czadu).
+O przyczynie zewnętrznej możemy mówić jeśli do urazu doszło w wyniku oddziaływania na
+człowieka czynnika występującego poza jego organizmem. Do przyczyn zewnętrznych zdarzenia
+możemy zaliczyć czynniki, które działając z zewnątrz spowodowały wypadek lub przyczyniły się do
+jego powstania, np. działanie ruchomych lub ostrych elementów maszyn i urządzeń, energia
+elektryczna, działanie ekstremalnych temperatur, substancje chemiczne powodujące zatrucie,
+spadający przedmiot uderzający człowieka, działanie sił natury, nietypowe warunki w miejscu
+pracy (np. śliska podłoga, porozrzucane przedmioty).
+Między wypadkiem, a pracą musi zachodzić ścisły związek przyczynowy, czasowy, miejscowy
+i funkcjonalny. Chronione z tytułu ubezpieczenia wypadkowego są te zdarzenia, do których doszło
+podczas wykonywania zwykłych czynności związanych z prowadzeniem pozarolniczej działalności.
+Urazem jest uszkodzenie tkanek ciała (np. skaleczenie, stłuczenie) lub narządów (np. zwichnięcie
+kończyny, wstrząśnienie mózgu) człowieka wskutek działania czynnika zewnętrznego. 
+
+shouldAccept - czy według twojej rekomendacji rozpatrujący wniosek powinien zatwierdzić ten wniosek jako wypadek przy pracy (true/false).
 analysis - uzasadnienie decyzji i kluczowe insighty do wniosku, najważniejsze części analizy. skrótowy tekst do wyświetlenia w UI na max 300 znaków.
 
 --- ZGŁOSZENIE (JSON) ---

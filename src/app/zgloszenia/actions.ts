@@ -146,6 +146,9 @@ podczas wykonywania zwykłych czynności związanych z prowadzeniem pozarolnicze
 Urazem jest uszkodzenie tkanek ciała (np. skaleczenie, stłuczenie) lub narządów (np. zwichnięcie
 kończyny, wstrząśnienie mózgu) człowieka wskutek działania czynnika zewnętrznego. 
 
+
+UWAGA, JESLI COS JEST NIESPOJNE LUB NIE MA SENSU, NALEZY TO WSKAZAC W ANALIZIE I ODRUCIC JA.
+
 shouldAccept - czy według twojej rekomendacji rozpatrujący wniosek powinien zatwierdzić ten wniosek jako wypadek przy pracy (true/false).
 analysis - uzasadnienie decyzji i kluczowe insighty do wniosku, najważniejsze części analizy. skrótowy tekst do wyświetlenia w UI na max 300 znaków.
 

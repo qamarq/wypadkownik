@@ -125,7 +125,7 @@ export default async function ZgloszeniaPage() {
                         Miejsce wypadku
                       </p>
                       <p className="mt-1 truncate text-sm font-medium">
-                        {report.incidentPlace || "N/A"}
+                        {report.incidentPlace ?? "N/A"}
                       </p>
                     </div>
                   </div>
@@ -138,7 +138,7 @@ export default async function ZgloszeniaPage() {
                         Pracodawca
                       </p>
                       <p className="mt-1 truncate text-sm font-medium">
-                        {report.employerName || "N/A"}
+                        {report.employerName ?? "N/A"}
                       </p>
                     </div>
                   </div>

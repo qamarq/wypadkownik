@@ -1,4 +1,5 @@
-import React, { CSSProperties, ComponentPropsWithoutRef } from "react";
+import React from "react";
+import type { CSSProperties, ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ export interface ShimmerButtonProps extends ComponentPropsWithoutRef<"button"> {
   shimmerDuration?: string;
   background?: string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
 export const ShimmerButton = React.forwardRef<

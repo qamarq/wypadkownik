@@ -120,51 +120,52 @@ export const zusAccidentReport = pgTable(
     status: text("status").notNull().default("draft"), // draft, submitted, reviewed, approved, rejected
 
     // Reportee (Victim) Personal Information
-    reporteeFirstName: text("reportee_first_name").notNull(),
-    reporteeLastName: text("reportee_last_name").notNull(),
-    reporteeDateOfBirth: date("reportee_date_of_birth").notNull(),
-    reporteePlaceOfBirth: text("reportee_place_of_birth").notNull(),
-    reporteeIdDocumentType: text("reportee_id_document_type").notNull(), // passport, id_card, driver_license, etc.
-    reporteeIdDocumentNumber: text("reportee_id_document_number").notNull(),
+    reporteeFirstName: text("reportee_first_name"),
+    reporteeLastName: text("reportee_last_name"),
+    reporteeDateOfBirth: date("reportee_date_of_birth"),
+    reporteePlaceOfBirth: text("reportee_place_of_birth"),
+    reporteeIdDocumentType: text("reportee_id_document_type"), // passport, id_card, driver_license, etc.
+    reporteeIdDocumentNumber: text("reportee_id_document_number"),
     reporteePhoneNumber: text("reportee_phone_number"),
     reporteeEmail: text("reportee_email"),
 
     // Reportee Address Information
-    reporteeStreet: text("reportee_street").notNull(),
-    reporteeCity: text("reportee_city").notNull(),
-    reporteePostalCode: text("reportee_postal_code").notNull(),
-    reporteeCountry: text("reportee_country").notNull(),
+    reporteeStreet: text("reportee_street"),
+    reporteeCity: text("reportee_city"),
+    reporteePostalCode: text("reportee_postal_code"),
+    reporteeCountry: text("reportee_country"),
     reporteeApartmentNumber: text("reportee_apartment_number"),
 
     // Employment Information
-    placeOfEmployment: text("place_of_employment").notNull(),
-    employmentAddress: text("employment_address").notNull(),
-    employmentCity: text("employment_city").notNull(),
-    employmentPostalCode: text("employment_postal_code").notNull(),
-    employmentCountry: text("employment_country").notNull(),
-    employerName: text("employer_name").notNull(),
+    placeOfEmployment: text("place_of_employment"),
+    employmentAddress: text("employment_address"),
+    employmentCity: text("employment_city"),
+    employmentPostalCode: text("employment_postal_code"),
+    employmentCountry: text("employment_country"),
+    employerName: text("employer_name"),
     employerNIP: text("employer_nip"), // Polish Tax ID
-    jobPosition: text("job_position").notNull(),
+    jobPosition: text("job_position"),
     employmentStartDate: date("employment_start_date"),
     employmentType: text("employment_type"), // permanent, temporary, contract, etc.
 
     // Accident/Incident Information
-    incidentDate: date("incident_date").notNull(),
+    incidentDate: date("incident_date"),
     incidentTime: text("incident_time"), // HH:MM format
-    incidentPlace: text("incident_place").notNull(),
-    incidentCity: text("incident_city").notNull(),
-    incidentPostalCode: text("incident_postal_code").notNull(),
-    incidentCountry: text("incident_country").notNull(),
+    incidentPlace: text("incident_place"),
+    incidentCity: text("incident_city"),
+    incidentPostalCode: text("incident_postal_code"),
+    incidentCountry: text("incident_country"),
 
     // Detailed Descriptions
-    situationDescription: text("situation_description").notNull(), // What was happening when accident occurred
-    incidentDescription: text("incident_description").notNull(), // Detailed description of the accident itself
-    causesDescription: text("causes_description").notNull(), // Root causes of the accident
+    situationDescription: text("situation_description"), // What was happening when accident occurred
+    incidentDescription: text("incident_description"), // Detailed description of the accident itself
+    causesDescription: text("causes_description"), // Root causes of the accident
     consequencesDescription: text("consequences_description"), // Injuries and damage
 
     // Witnesses Information
     witnessesCount: text("witnesses_count"),
     witnessesDetails: jsonb("witnesses_details"), // Array of witness objects with name, contact, statement
+    witnessPresence: boolean("witness_presence"),
 
     // Medical/Injury Information
     injuriesDescription: text("injuries_description"),
@@ -172,6 +173,9 @@ export const zusAccidentReport = pgTable(
     treatmentStartDate: date("treatment_start_date"),
     doctorName: text("doctor_name"),
     medicalCertificateNumber: text("medical_certificate_number"),
+
+    // PPE
+    ppeUsed: text("ppe_used"),
 
     // Chatbot Analysis and Suggestions
     chatbotAnalysis: text("chatbot_analysis"), // AI-generated analysis

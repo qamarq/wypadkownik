@@ -33,13 +33,12 @@ export function ChatShell({
   onInputChange,
   onSubmit,
   submitDisabled,
-  sidebar,
 }: ChatShellProps) {
   return (
     <div className="mx-auto flex h-full w-full flex-1">
-      <div className="min-w-[300px]">{sidebar ?? "siemano"}</div>
+      <div className="min-w-[300px]">kontakty</div>
       <div className="flex flex-1 flex-col">
-        <div className="flex w-full flex-1 flex-col rounded-tl-xl bg-white p-5">
+        <div className="flex w-full flex-1 flex-col rounded-tl-[30px] bg-white p-5">
           <div className="h-[calc(100dvh-185px)] overflow-y-scroll">
             {children}
           </div>

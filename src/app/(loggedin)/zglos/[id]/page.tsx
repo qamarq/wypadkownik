@@ -29,11 +29,11 @@ export default function ChatPage() {
 
   const phrases = React.useMemo(
     () => [
-      "Agent is thinking...",
-      "Processing your request...",
-      "Analyzing the data...",
-      "Generating response...",
-      "Almost there...",
+      "Agent myśli...",
+      "Przetwarzanie twojego zapytania...",
+      "Analizowanie danych...",
+      "Generowanie odpowiedzi...",
+      "Już prawie gotowe...",
     ],
     [],
   );
@@ -77,10 +77,19 @@ export default function ChatPage() {
     if (latestAssistant == null) {
       return false;
     }
-    const text = latestAssistant.parts
-      .map((part) => (part.type === "text" ? part.text : ""))
-      .join("");
-    return text.trim().length > 0;
+
+    return latestAssistant.parts.some((part) => {
+      if (part.type === "text") {
+        return part.text.trim().length > 0;
+      }
+      if (part.type === "tool-call" || part.type === "tool-result") {
+        return true;
+      }
+      if (part.type.startsWith("tool-")) {
+        return true;
+      }
+      return false;
+    });
   }, [latestAssistant]);
 
   React.useEffect(() => {
@@ -94,7 +103,6 @@ export default function ChatPage() {
   }, [messages.length]);
 
   const showThinking = isAwaitingAssistant && !hasAssistantContent;
-
   return (
     <ChatShell
       input={input}
@@ -107,23 +115,55 @@ export default function ChatPage() {
       }}
       submitDisabled={!input.trim()}
     >
-      {messages.map((message) => (
-        <Message
-          key={message.id}
-          from={message.role === "user" ? "user" : "assistant"}
-        >
-          <MessageContent>
-            <ResponseMarkdown className="">
-              {message.parts
-                .map((part) => (part.type === "text" ? part.text : null))
-                .join("")}
-            </ResponseMarkdown>
-          </MessageContent>
-          {message.role === "assistant" ? (
-            <MessageAvatar src="/user-avatar.jpg" name="John" />
-          ) : null}
-        </Message>
-      ))}
+      {messages.flatMap((message) => {
+        return message.parts.map((part, index) => {
+          const partKey =
+            part.type === "tool-call"
+              ? `tool-call-${part.toolCallId}`
+              : part.type === "tool-result"
+                ? `tool-result-${part.toolCallId}`
+                : `text-${message.id}-${part.type}-${index.toString()}`;
+
+          if (part.type === "text") {
+            return (
+              <Message
+                key={partKey}
+                from={message.role === "user" ? "user" : "assistant"}
+              >
+                <MessageContent>
+                  <ResponseMarkdown className="">{part.text}</ResponseMarkdown>
+                </MessageContent>
+                {message.role === "assistant" ? (
+                  <MessageAvatar src="/user-avatar.jpg" name="John" />
+                ) : null}
+              </Message>
+            );
+          }
+
+          if (part.type === "tool-call" || part.type.startsWith("tool-")) {
+            const toolName =
+              (part as { toolName?: string }).toolName ??
+              (part as { name?: string }).name ??
+              part.type;
+            const friendlyName =
+              toolName === "tool-submit_zus_accident_report"
+                ? "Zapis zgłoszenia w ZUS"
+                : toolName;
+
+            return (
+              <p key={partKey} className="text-muted-foreground mb-2 text-xs">
+                Wywołano narzędzie: {friendlyName}
+              </p>
+            );
+          }
+
+          if (part.type === "tool-result") {
+            return null;
+          }
+
+          return null;
+        });
+      })}
 
       <AnimatePresence mode="wait">
         {showThinking ? (

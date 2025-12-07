@@ -320,7 +320,7 @@ export async function POST(request: Request) {
               attachmentsCount:
                 normalizeOptionalString(parsedData.attachments_count) ?? "0",
               attachmentsList: parsedData.attachments_list,
-              chatbotAnalysis: "",
+              chatbotAnalysis: null,
               chatbotSuggestions: normalizeOptionalString(
                 parsedData.chatbot_suggestions,
               ),

@@ -12,6 +12,9 @@ interface ChatShellProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   submitDisabled?: boolean;
   sidebar?: React.ReactNode;
+  onFileUpload?: (file: File) => void;
+  uploadDisabled?: boolean;
+  helperText?: React.ReactNode;
 }
 
 export function ChatShell({
@@ -20,10 +23,13 @@ export function ChatShell({
   onInputChange,
   onSubmit,
   submitDisabled,
+  onFileUpload,
+  uploadDisabled,
+  helperText,
 }: ChatShellProps) {
   return (
     <div className="mx-auto flex h-full w-full flex-1 gap-2">
-      <aside className="flex max-h-[calc(100dvh-70px)] max-w-[350px] flex-col gap-4 rounded-r-4xl bg-linear-to-br from-emerald-950 to-emerald-800 p-4 text-white shadow-xl ring-1 shadow-slate-900/30 ring-white/10">
+      <aside className="flex max-h-[calc(100dvh-70px)] max-w-[350px] flex-col gap-4 rounded-r-4xl bg-green-800 p-4 text-white shadow-xl ring-1 shadow-slate-900/30 ring-white/10">
         <header className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10 backdrop-blur-2xl">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/30">
@@ -118,6 +124,9 @@ export function ChatShell({
             onInputChange={onInputChange}
             onSubmit={onSubmit}
             submitDisabled={submitDisabled}
+            onFileUpload={onFileUpload}
+            uploadDisabled={uploadDisabled}
+            helperText={helperText}
           />
         </div>
       </div>

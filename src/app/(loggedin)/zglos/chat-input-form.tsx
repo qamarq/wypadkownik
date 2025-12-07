@@ -24,6 +24,8 @@ interface ChatInputFormProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   submitDisabled?: boolean;
   helperText?: React.ReactNode;
+  onFileUpload?: (file: File) => void;
+  uploadDisabled?: boolean;
 }
 
 function ChatInputForm({
@@ -32,7 +34,27 @@ function ChatInputForm({
   onSubmit,
   submitDisabled,
   helperText,
+  onFileUpload,
+  uploadDisabled,
 }: ChatInputFormProps) {
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const isUploadDisabled = uploadDisabled === true;
+
+  const handleFileButtonClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (file == null) {
+      return;
+    }
+    if (typeof onFileUpload === "function") {
+      onFileUpload(file);
+    }
+    event.target.value = "";
+  };
+
   return (
     <form onSubmit={onSubmit}>
       <InputGroup className="rounded-2xl! bg-white">
@@ -50,9 +72,22 @@ function ChatInputForm({
             className="rounded-full"
             size="icon-xs"
             type="button"
+            onClick={handleFileButtonClick}
+            disabled={isUploadDisabled}
           >
-            <PlusIcon />
+            {isUploadDisabled ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <PlusIcon />
+            )}
           </InputGroupButton>
+          <input
+            ref={fileInputRef}
+            className="hidden"
+            type="file"
+            accept="application/pdf"
+            onChange={handleFileChange}
+          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <InputGroupButton variant="ghost" type="button">

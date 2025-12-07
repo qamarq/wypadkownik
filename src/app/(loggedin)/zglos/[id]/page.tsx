@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import React from "react";
+import { toast } from "sonner";
 
 import { ChatShell } from "@/app/(loggedin)/zglos/chat-shell";
 import {
@@ -20,10 +21,11 @@ export default function ChatPage() {
   const hasSentInitial = React.useRef(false);
   const [phraseIndex, setPhraseIndex] = React.useState(0);
   const [isAwaitingAssistant, setIsAwaitingAssistant] = React.useState(false);
+  const [isUploading, setIsUploading] = React.useState(false);
   const bottomRef = React.useRef<HTMLDivElement | null>(null);
 
   const [input, setInput] = React.useState("");
-  const { messages, sendMessage } = useChat({
+  const { messages, sendMessage, setMessages } = useChat({
     id: chatId,
   });
 
@@ -102,6 +104,128 @@ export default function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length]);
 
+  const appendAssistantMessage = (text: string) => {
+    setMessages((previous) => [
+      ...previous,
+      {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text,
+          },
+        ],
+      },
+    ]);
+  };
+
+  const handleFileUpload = async (file: File) => {
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("pdf", file);
+
+      const response = await fetch("/api/chat/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(errorMessage || "Upload failed");
+      }
+
+      const payload = (await response.json()) as {
+        fileName: string;
+        analysis: {
+          summary: string;
+          structured_accident?: Record<string, string | null | undefined>;
+        };
+      };
+
+      const labels: Record<string, string> = {
+        accident_date: "Data wypadku",
+        accident_time: "Godzina",
+        location: "Lokalizacja",
+        injuries: "Obrażenia",
+        medical_facility: "Placówka medyczna",
+        reportee_name: "Poszkodowany",
+        employer: "Pracodawca",
+        reference_number: "Numer referencyjny",
+      };
+
+      const extractedLines = Object.entries(
+        payload.analysis.structured_accident ?? {},
+      ).flatMap(([key, value]) => {
+        if (typeof value !== "string") {
+          return [] as string[];
+        }
+        const trimmed = value.trim();
+        if (trimmed.length === 0) {
+          return [] as string[];
+        }
+        return [`${labels[key] ?? key}: ${trimmed}`];
+      });
+
+      const extractedBlock =
+        extractedLines.length > 0
+          ? `Wydobyte pola:\n${extractedLines.join("\n")}`
+          : "Nie udało się pewnie wydobyć pól z pliku.";
+
+      appendAssistantMessage(
+        [
+          `Użytkownik chciałby zgłosić wypadek: ${payload.fileName}.`,
+          payload.analysis.summary,
+          extractedBlock,
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      );
+
+      const cleanedStructured = Object.fromEntries(
+        Object.entries(payload.analysis.structured_accident ?? {}).flatMap(
+          ([key, value]) => {
+            if (typeof value !== "string") {
+              return [] as [string, string][];
+            }
+            const trimmed = value.trim();
+            if (trimmed.length === 0) {
+              return [] as [string, string][];
+            }
+            return [[key, trimmed]] as [string, string][];
+          },
+        ),
+      );
+
+      const autoPrompt = [
+        "Automatyczny odczyt danych z załączonego PDF.",
+        "Użyj tych informacji do wypełnienia zgłoszenia wypadku (narzędzie submit_zus_accident_report).",
+        "Jeśli brakuje pól — najpierw dopytaj, ale gdy dane wyglądają na kompletne, wywołaj narzędzie bez pytania.",
+        payload.analysis.summary
+          ? `Streszczenie: ${payload.analysis.summary}`
+          : null,
+        Object.keys(cleanedStructured).length > 0
+          ? `Dane z pliku (JSON):\n${JSON.stringify(cleanedStructured, null, 2)}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
+      setIsAwaitingAssistant(true);
+      void sendMessage({ text: autoPrompt });
+    } catch (error) {
+      const reason =
+        error instanceof Error ? error.message : "Nieznany błąd przetwarzania";
+      console.error("Upload PDF failed", error);
+      toast.error(
+        `Nie udało się przeanalizować PDF. Spróbuj ponownie. (${reason})`,
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const showThinking = isAwaitingAssistant && !hasAssistantContent;
   return (
     <ChatShell
@@ -114,8 +238,37 @@ export default function ChatPage() {
         setInput("");
       }}
       submitDisabled={!input.trim()}
+      onFileUpload={handleFileUpload}
+      uploadDisabled={isUploading}
+      helperText={
+        isUploading
+          ? "Przetwarzam załączony PDF i wyciągam kluczowe dane..."
+          : undefined
+      }
     >
       {messages.flatMap((message) => {
+        const isHiddenAutoPrompt =
+          message.role === "user" &&
+          message.parts.every((part) => {
+            return (
+              part.type === "text" &&
+              part.text.includes(
+                "Automatyczny odczyt danych z załączonego PDF.",
+              )
+            );
+          });
+
+        if (isHiddenAutoPrompt) {
+          return [
+            <p
+              key={`placeholder-${message.id}`}
+              className="text-muted-foreground mb-2 ml-auto w-fit text-right text-xs"
+            >
+              Użytkownik przesłał PDF do automatycznego wypełnienia zgłoszenia.
+            </p>,
+          ];
+        }
+
         return message.parts.map((part, index) => {
           const partKey =
             part.type === "tool-call"

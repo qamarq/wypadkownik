@@ -62,6 +62,11 @@ export default async function RootLayout({
                   <span className="text-muted-foreground">Cześć, </span>{" "}
                   <span className="font-semibold">{session.user.name}</span>
                 </div>
+                {session.user.role === "admin" ? (
+                  <Button variant="outline" asChild>
+                    <Link href="/zgloszenia">Panel zgłoszeń</Link>
+                  </Button>
+                ) : null}
                 <LogoutButton />
               </div>
             )}

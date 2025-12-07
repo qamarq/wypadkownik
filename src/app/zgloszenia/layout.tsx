@@ -1,19 +1,13 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
 
 import { auth } from "@/lib/auth";
 
 export default async function AdminLayout({
   children,
   sidebar,
-  headerAction,
-}: {
-  children: ReactNode;
-  sidebar: ReactNode;
-  headerAction: ReactNode;
-}) {
+}: LayoutProps<"/zgloszenia">) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -48,11 +42,8 @@ export default async function AdminLayout({
       </aside>
       {/* Main Content */}
       <main className="flex-1 border-l">
-        <div className="bg-card sticky top-0 z-10 border-b">
-          <div className="flex items-center justify-between p-6">
-            <h2 className="text-xl font-semibold">Panel zgłoszeń</h2>
-            <div className="flex items-center gap-3">{headerAction}</div>
-          </div>
+        <div className="bg-card sticky top-0 z-10 border-b p-6">
+          <h2 className="text-xl font-semibold">Panel zgłoszeń</h2>
         </div>
         <div className="p-6">{children}</div>
       </main>

@@ -39,7 +39,7 @@ export default async function ReportSidebarPage({
               <Link
                 key={report.id}
                 href={`/zgloszenia/${report.id}`}
-                className="hover:bg-muted block rounded-lg px-3 py-2 text-sm transition-colors"
+                className="hover:bg-muted block rounded-[11px] bg-transparent px-3 py-2 text-sm transition-all duration-300"
               >
                 <div className="text-muted-foreground text-xs font-medium">
                   {report.referenceNumber ?? "Bez numeru"}

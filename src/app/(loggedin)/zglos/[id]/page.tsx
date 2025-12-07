@@ -130,11 +130,11 @@ export default function ChatPage() {
                 key={partKey}
                 from={message.role === "user" ? "user" : "assistant"}
               >
-                <MessageContent>
+                <MessageContent className="rounded-3xl">
                   <ResponseMarkdown className="">{part.text}</ResponseMarkdown>
                 </MessageContent>
                 {message.role === "assistant" ? (
-                  <MessageAvatar src="/user-avatar.jpg" name="John" />
+                  <MessageAvatar src="/zus.svg" name="Zusownik" />
                 ) : null}
               </Message>
             );

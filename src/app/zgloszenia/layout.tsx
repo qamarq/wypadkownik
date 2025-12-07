@@ -17,7 +17,7 @@ export default async function AdminLayout({
   });
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (session?.user?.role == null || session.user?.role !== "admin") {
-    redirect("/");
+    redirect("/zglos");
   }
 
   return (

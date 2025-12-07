@@ -13,8 +13,8 @@ export default function LoginPage() {
   // await auth.api.signUpEmail({
   //   body: {
   //     name: "user", // required
-  //     email: "user@example.com", // required
-  //     password: "useruser", // required
+  //     email: "jan.kowalski@zus.pl", // required
+  //     password: "12345678", // required
   //     image: "https://example.com/image.png",
   //   },
   // });

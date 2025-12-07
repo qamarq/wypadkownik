@@ -44,7 +44,9 @@ export function OpinionPdfTemplate({
       </div>
       <div>
         Imię i nazwisko poszkodowanego:{" "}
-        {`${report.reporteeFirstName} ${report.reporteeLastName}`.trim()}
+        {[report.reporteeFirstName, report.reporteeLastName]
+          .filter(Boolean)
+          .join(" ")}
       </div>
       <div>Kwestia do rozstrzygnięcia:</div>
       <br />
